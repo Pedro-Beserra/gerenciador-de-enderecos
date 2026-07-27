@@ -1,29 +1,30 @@
 import { initDB } from '../../infrastructure/database/pglite.js';
 
-const addressList = async ({ search, page = 1, limit = 5 }) => {
-    
+const addressList = async ({ search, page = 1, limit = 5, sortBy = 'criado_em', order = 'desc' }) => {
+
     const db = await initDB();
-    
     // Calcula quantas linhas pular baseado na página atual
     const offset = (page - 1) * limit;
 
+    const validColumns = ['apelido', 'criado_em', 'atualizado_em', 'cidade', 'estado'];
+    const safeSortBy = validColumns.includes(sortBy) ? sortBy : 'criado_em';
+    const safeOrder = order.toLowerCase() === 'asc' ? 'ASC' : 'DESC';
+
     if (!search) {
-        
-        // Usamos COUNT(*) OVER() para saber o total geral da tabela sem limitar o resultado do COUNT
+
         const textQuery = `
             SELECT *, COUNT(*) OVER() as total_registros 
             FROM enderecos 
-            ORDER BY criado_em DESC
+            ORDER BY ${safeSortBy} ${safeOrder}
             LIMIT $1 OFFSET $2
         `;
-        
+
         const resultado = await db.query(textQuery, [limit, offset]);
-        
+
         if (resultado.rows.length === 0) {
             return { results: [], total: 0 };
         }
 
-        // O 'total_registros' vem como string/número em todas as linhas, capturamos da primeira
         const total = Number(resultado.rows[0].total_registros);
 
         return {
@@ -32,11 +33,9 @@ const addressList = async ({ search, page = 1, limit = 5 }) => {
         };
     }
 
-
-    // Inserimos o COUNT(*) OVER() e as cláusulas LIMIT/OFFSET na query filtrada
     const textQuery = `
-    SELECT *, COUNT(*) OVER() as total_registros 
-    FROM enderecos 
+        SELECT *, COUNT(*) OVER() as total_registros 
+        FROM enderecos 
         WHERE pais ILIKE $1 
            OR estado ILIKE $1 
            OR cidade ILIKE $1 
@@ -44,7 +43,7 @@ const addressList = async ({ search, page = 1, limit = 5 }) => {
            OR rua ILIKE $1 
            OR numero ILIKE $1
            OR cep ILIKE $1
-        ORDER BY criado_em DESC
+        ORDER BY ${safeSortBy} ${safeOrder}
         LIMIT $2 OFFSET $3
     `;
 

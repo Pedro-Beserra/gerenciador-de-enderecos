@@ -35,12 +35,14 @@ const list = async (req, res) => {
     
     try {
 
-        const { search, page, limit } = req.query;
+        const { search, page, limit, sortBy, order } = req.query;
 
         const listAddresses = await addressList( { 
-            search: search ||'',
+            search: search || '',
             page: page ? Number(page) : 1,
-            limit: limit ? Number(limit) : 5
+            limit: limit ? Number(limit) : 5,
+            sortBy: sortBy || 'criado_em',
+            order: order || 'desc'
         });
 
         console.log("Dados obtidos");
