@@ -11,9 +11,9 @@ app.use(express.json());
 app.use('/v1', addressRounting);
 
 initDB()
-.then(() => {
+    .then(() => {
         app.listen(port, () => {
-            console.log(`✓ Servidor rodando com sucesso na porta localhost:${port}`);
+            console.log(`🚀 Servidor rodando com sucesso na porta localhost:${port}`);
         });
     })
     .catch((error) => {
