@@ -4,6 +4,9 @@ node_modules/
 # Banco de dados PGlite (gerado em runtime)
 data/
 
+# Build do frontend
+dist/
+
 # Logs
 *.log
 npm-debug.log*

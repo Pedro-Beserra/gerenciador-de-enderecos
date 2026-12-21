@@ -1,9 +1,24 @@
 const API_PATH = "http://localhost:3000/v1/addresses";
 
+async function parseErrorMessage(response, fallbackMessage) {
+    try {
+        const body = await response.json();
+        if (Array.isArray(body.erros) && body.erros.length > 0) {
+            return body.erros.join(" ");
+        }
+        if (Array.isArray(body.detalhes) && body.detalhes.length > 0) {
+            return body.detalhes.join(" ");
+        }
+        return body.mensagem || body.erro || fallbackMessage;
+    } catch {
+        return fallbackMessage;
+    }
+}
+
 export const addressService = {
 
     // Get All
-    async getAll(search, page = 1, limit = 5, sortBy = 'criado_em', order = 'desc') {
+    async getAll(search, page = 1, limit = 6, sortBy = 'criado_em', order = 'desc') {
 
         const url = new URL(API_PATH, window.location.origin);
 
@@ -18,7 +33,7 @@ export const addressService = {
 
         const response = await fetch(url.toString());
         if (!response.ok) {
-            throw new Error("Erro ao buscar endereços.");
+            throw new Error(await parseErrorMessage(response, "Erro ao buscar endereços."));
         }
         return response.json();
     },
@@ -28,7 +43,7 @@ export const addressService = {
 
         const response = await fetch(`${API_PATH}/${id}`);
         if (!response.ok) {
-            throw new Error("Endereço não encontrado");
+            throw new Error(await parseErrorMessage(response, "Endereço não encontrado."));
         }
         return response.json();
     },
@@ -42,7 +57,7 @@ export const addressService = {
         });
 
         if (!response.ok) {
-            throw new Error("Erro ao criar endereço.");
+            throw new Error(await parseErrorMessage(response, "Erro ao criar endereço."));
         }
         return response.json();
     },
@@ -55,7 +70,7 @@ export const addressService = {
             body: JSON.stringify(data)
         });
         if (!response.ok) {
-            throw new Error("Erro ao atualizar endereço");
+            throw new Error(await parseErrorMessage(response, "Erro ao atualizar endereço."));
         }
         return response.json();
     },
@@ -66,7 +81,7 @@ export const addressService = {
             method: 'DELETE'
         });
         if (!response.ok) {
-            throw new Error("Erro ao deletar endereço");
+            throw new Error(await parseErrorMessage(response, "Erro ao deletar endereço."));
         }
         return true;
     }
