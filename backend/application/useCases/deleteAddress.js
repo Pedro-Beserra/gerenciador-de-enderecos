@@ -1,21 +1,21 @@
-import { initDB } from '../../infrastructure/database/pglite.js';
+import { initDB } from '../../infrastructure/database/turso.js';
 
 const addressDeleted = async (id) => {
     const db = await initDB();
-    
+
     try {
-        if(!id) {
+        if (!id) {
             throw new Error("O ID do endereço é obrigatório");
         }
 
-        const textQuery = `DELETE FROM enderecos WHERE id = $1 RETURNING *`;
-        const resultado = await db.query(textQuery, [id]);
+        const textQuery = `DELETE FROM enderecos WHERE id = ? RETURNING *`;
+        const resultado = await db.execute({ sql: textQuery, args: [id] });
 
-        if(resultado.rows === 0) return null;
+        if (resultado.rows.length === 0) return null;
 
         return resultado.rows[0];
-    } catch(error) {
-        console.error("Erro no ao deletar endereço", error)
+    } catch (error) {
+        console.error("Erro ao deletar endereço", error);
         throw error;
     }
 }

@@ -111,7 +111,7 @@ const remove = async (req, res) => {
         const deletado = await addressDeleted(id);
 
         if(!deletado) {
-            res.status(404).json({ mensagem: "Endereço não encontrado" })
+            return res.status(404).json({ mensagem: "Endereço não encontrado" });
         }
 
         return res.status(204).send();

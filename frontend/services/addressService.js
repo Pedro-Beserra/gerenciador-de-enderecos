@@ -1,4 +1,4 @@
-const API_PATH = "http://localhost:3000/v1/addresses";
+const API_PATH = "/v1/addresses";
 
 async function parseErrorMessage(response, fallbackMessage) {
     try {

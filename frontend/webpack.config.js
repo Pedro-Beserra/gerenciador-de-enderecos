@@ -6,6 +6,7 @@ module.exports = {
   output: {
     path: path.resolve(__dirname, 'dist'),
     filename: 'bundle.js',
+    publicPath: '/',
     clean: true,
   },
   mode: 'development',
@@ -13,6 +14,12 @@ module.exports = {
     static: './dist',
     port: 5173,
     hot: true,
+    proxy: [
+      {
+        context: ['/v1'],
+        target: 'http://localhost:3000',
+      },
+    ],
   },
   module: {
     rules: [

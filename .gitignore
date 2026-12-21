@@ -7,6 +7,11 @@ data/
 # Build do frontend
 dist/
 
+# Variáveis de ambiente e Vercel
+.env
+.env.*
+.vercel
+
 # Logs
 *.log
 npm-debug.log*

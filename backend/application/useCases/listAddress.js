@@ -1,4 +1,4 @@
-import { initDB } from '../../infrastructure/database/pglite.js';
+import { initDB } from '../../infrastructure/database/turso.js';
 
 const addressList = async ({ search, page = 1, limit = 5, sortBy = 'criado_em', order = 'desc' }) => {
 
@@ -11,15 +11,14 @@ const addressList = async ({ search, page = 1, limit = 5, sortBy = 'criado_em', 
     const safeOrder = order.toLowerCase() === 'asc' ? 'ASC' : 'DESC';
 
     if (!search) {
-
         const textQuery = `
             SELECT *, COUNT(*) OVER() as total_registros 
             FROM enderecos 
             ORDER BY ${safeSortBy} ${safeOrder}
-            LIMIT $1 OFFSET $2
+            LIMIT ? OFFSET ?
         `;
 
-        const resultado = await db.query(textQuery, [limit, offset]);
+        const resultado = await db.execute({ sql: textQuery, args: [limit, offset] });
 
         if (resultado.rows.length === 0) {
             return { results: [], total: 0 };
@@ -33,22 +32,35 @@ const addressList = async ({ search, page = 1, limit = 5, sortBy = 'criado_em', 
         };
     }
 
+    const searchPattern = `%${search}%`;
     const textQuery = `
         SELECT *, COUNT(*) OVER() as total_registros 
         FROM enderecos 
-        WHERE pais ILIKE $1 
-           OR estado ILIKE $1 
-           OR cidade ILIKE $1 
-           OR bairro ILIKE $1 
-           OR rua ILIKE $1 
-           OR numero ILIKE $1
-           OR cep ILIKE $1
+        WHERE LOWER(pais) LIKE LOWER(?)
+           OR LOWER(estado) LIKE LOWER(?)
+           OR LOWER(cidade) LIKE LOWER(?)
+           OR LOWER(bairro) LIKE LOWER(?)
+           OR LOWER(rua) LIKE LOWER(?)
+           OR LOWER(COALESCE(numero, '')) LIKE LOWER(?)
+           OR LOWER(cep) LIKE LOWER(?)
+           OR LOWER(COALESCE(apelido, '')) LIKE LOWER(?)
         ORDER BY ${safeSortBy} ${safeOrder}
-        LIMIT $2 OFFSET $3
+        LIMIT ? OFFSET ?
     `;
 
-    const values = [`%${search}%`, limit, offset];
-    const result = await db.query(textQuery, values);
+    const values = [
+        searchPattern,
+        searchPattern,
+        searchPattern,
+        searchPattern,
+        searchPattern,
+        searchPattern,
+        searchPattern,
+        searchPattern,
+        limit,
+        offset
+    ];
+    const result = await db.execute({ sql: textQuery, args: values });
 
     if (result.rows.length === 0) {
         return { results: [], total: 0 };
